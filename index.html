@@ -87,7 +87,7 @@ h1,h2,h3,p{margin:0}
 .counter{font:700 17px var(--serif);color:#665b47}
 .close{width:40px;height:40px;border:1px solid var(--line);background:var(--white);border-radius:50%;cursor:pointer;font-size:18px;line-height:1;color:var(--night)}
 .prompt{font:700 clamp(24px,4.4vw,32px)/1.6 var(--serif);color:var(--night);margin:16px 0 6px}
-.instruction{font-size:15px;color:#68705f;margin:0 0 14px;line-height:1.9}
+.hint-row{margin:0 0 14px}.hint-btn{background:#f3ead8;border:1px solid #d8c49a;color:#7a5a2e;border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;cursor:pointer}.hint-btn:hover{background:#efe0c2}.hint-btn:focus-visible{outline:3px solid #b16c42;outline-offset:3px}.instruction{font-size:15px;color:#68705f;margin:10px 0 0;line-height:1.9;background:#faf6ec;border:1px dashed #d8c49a;border-radius:8px;padding:8px 14px}
 .visual{display:block;width:100%;height:clamp(170px,32vw,240px);border:1px solid var(--line);margin:10px 0 4px;border-radius:4px;background:#efe6d0;overflow:hidden}
 .visual svg{display:block;width:100%;height:100%}
 .visual-credit{font-size:13px;color:#777d73;margin:0 0 14px;text-align:left}
@@ -174,8 +174,8 @@ noscript{display:block;padding:20px;text-align:center}
 <noscript>يحتاج هذا الاختبار إلى تفعيل JavaScript ليعمل.</noscript>
 </div>
 
-<div class="overlay show" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="dialog start-dialog"><div class="start-symbol" aria-hidden="true">ن</div><div class="kicker">مرحبًا بكِ</div><h2 id="introTitle">اختبري معلوماتك عن نجد</h2><p id="introText">يتكوّن الاختبار من ١٢ سؤالًا قصيرًا: تعرّفي على الصورة، وأكملي عبارة، ورتّبي أحداثًا، وطابقي عناصر، واختاري الإجابة الصحيحة.</p><button class="button" id="start" type="button">ابدئي الاختبار</button></div></div>
-<div class="overlay" id="game" role="dialog" aria-modal="true" aria-labelledby="prompt"><div class="dialog" id="gameDialog"><div class="dialog-head"><div class="head-side"><button class="close" id="close" type="button" aria-label="العودة إلى القائمة">✕</button><span class="chapter" id="category">سؤال</span></div><span class="counter" id="counter">٠١ / ١٢</span></div><h2 class="prompt" id="prompt" tabindex="-1"></h2><p class="instruction" id="instruction"></p><div id="stage"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="dialog-actions"><span class="smallnote" id="smallnote">خذي وقتكِ وفكّري</span><button class="button" id="next" type="button" style="display:none">العودة إلى القائمة</button></div></div></div>
+<div class="overlay show" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="dialog start-dialog"><div class="start-symbol" aria-hidden="true">ن</div><div class="kicker">مرحبًا بكِ</div><h2 id="introTitle">اختبري معلوماتك عن نجد</h2><p id="introText">يتكوّن الاختبار من ١٢ سؤالًا قصيرًا: تعرّفي على الصور والمعالم، وأكملي عبارة، واختاري الإجابة الصحيحة في كل سؤال.</p><button class="button" id="start" type="button">ابدئي الاختبار</button></div></div>
+<div class="overlay" id="game" role="dialog" aria-modal="true" aria-labelledby="prompt"><div class="dialog" id="gameDialog"><div class="dialog-head"><div class="head-side"><button class="close" id="close" type="button" aria-label="العودة إلى القائمة">✕</button><span class="chapter" id="category">سؤال</span></div><span class="counter" id="counter">٠١ / ١٢</span></div><h2 class="prompt" id="prompt" tabindex="-1"></h2><div class="hint-row"><button class="hint-btn" id="hintBtn" type="button" aria-expanded="false" aria-controls="instruction">💡 أظهر التلميح</button><p class="instruction" id="instruction" hidden></p></div><div id="stage"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="dialog-actions"><span class="smallnote" id="smallnote">خذي وقتكِ وفكّري</span><button class="button" id="next" type="button" style="display:none">العودة إلى القائمة</button></div></div></div>
 <div class="overlay" id="results" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="dialog result-dialog"><div class="kicker">انتهى الاختبار</div><h2 id="resultTitle">النتيجة</h2><div class="result-number" id="final">٠ / ١٢</div><p id="resultText"></p><ul class="review" id="review"></ul><button class="button" id="again" type="button">ابدئي من جديد</button> <button class="button light" id="backIndex" type="button">العودة إلى القائمة</button></div></div>
 
 <script>
@@ -239,9 +239,9 @@ const svgFoods=art(
 const qs=[
 {title:"معلم تاريخي",tag:"سؤال بصري",kind:"visual",art:svgMasmak,q:"هذا المعلم من أشهر معالم الرياض التاريخية. ما اسمه؟",hint:"ارتبط باسترداد الرياض عام ١٩٠٢م.",opts:["قصر المصمك","حي الطريف","قصر سلوى","قصر المربع"],ok:0,why:"قصر المصمك من أبرز معالم الرياض، ويرتبط باسترداد الملك عبدالعزيز للمدينة عام ١٩٠٢م."},
 {title:"أكمل العبارة",tag:"إكمال",kind:"complete",q:"أكمل العبارة: اتخذت الدولة السعودية الأولى من ______ عاصمة لها.",hint:"مدينة تاريخية تقع شمال غرب الرياض.",opts:["الدرعية","شقراء","الخرج","المجمعة"],ok:0,why:"كانت الدرعية عاصمة الدولة السعودية الأولى، ومنها انطلقت مرحلة مهمة من تاريخ الدولة."},
-{title:"رتّب الأحداث",tag:"ترتيب زمني",kind:"order",q:"رتّبي الأحداث التالية من الأقدم إلى الأحدث.",hint:"استخدمي السهمين لتحريك كل حدث، ثم اضغطي «تحقّق من الترتيب».",items:["تأسيس الدرعية","قيام الدولة السعودية الأولى","استرداد الرياض","توحيد المملكة"],why:"تأسست الدرعية عام ١٤٤٦م، ثم قامت الدولة السعودية الأولى عام ١٧٢٧م، واستُردت الرياض عام ١٩٠٢م، وأُعلن توحيد المملكة عام ١٩٣٢م."},
+{title:"رحلة عبر الزمن",tag:"اختر الترتيب الصحيح",kind:"choice",q:"أيُّ ترتيبٍ يروي قصة نجد من الأقدم إلى الأحدث؟",hint:"ابدئي من نشأة الدرعية، وانتهي بعام التوحيد.",opts:["قيام الدولة السعودية الأولى ← تأسيس الدرعية ← توحيد المملكة ← استرداد الرياض","تأسيس الدرعية ← قيام الدولة السعودية الأولى ← استرداد الرياض ← توحيد المملكة","استرداد الرياض ← تأسيس الدرعية ← قيام الدولة السعودية الأولى ← توحيد المملكة","تأسيس الدرعية ← استرداد الرياض ← توحيد المملكة ← قيام الدولة السعودية الأولى"],ok:1,why:"تأسست الدرعية عام ١٤٤٦م، ثم قامت الدولة السعودية الأولى عام ١٧٢٧م، واستُردت الرياض عام ١٩٠٢م، وأُعلن توحيد المملكة عام ١٩٣٢م."},
 {title:"حي الطريف",tag:"سؤال بصري",kind:"visual",art:svgDiriyah,q:"أي موقع تاريخي تُظهره هذه الصورة؟",hint:"يقع في الدرعية وأُدرج ضمن قائمة التراث العالمي.",opts:["حي الطريف","سوق الزل","قصر المصمك","قصر الحكم"],ok:0,why:"حي الطريف في الدرعية موقع تراث عالمي لدى اليونسكو، ويضم مباني تاريخية من الطراز النجدي."},
-{title:"صخرة عنترة",tag:"اختر الإجابة",kind:"choice",q:"أين تقع صخرة عنترة؟",hint:"ارتبطت قصتها بعبلة ومنطقة الجواء التي ذكرها عنترة في شعره.",opts:["في حي الطريف بالدرعية في منطقة الرياض","شمال مركز غاف الجواء بمحافظة عيون الجواء في منطقة القصيم","في جبال طويق غرب مدينة الرياض","في وادي حنيفة جنوب مدينة الرياض"],ok:1,why:"تقع صخرة عنترة شمال مركز غاف الجواء التابع لمحافظة عيون الجواء في منطقة القصيم، بجوار حصاة النصلة."},
+{title:"عمارة نجد",tag:"اختر الإجابة",kind:"choice",q:"ما أبرز ما يميّز العمارة النجدية التقليدية؟",hint:"فكّري في بيوت الدرعية القديمة ومواد بنائها وزخارفها.",opts:["جدران زجاجية عالية وأسقف معدنية","قباب رخامية وأعمدة حجرية ضخمة","جدران طينية سميكة وزخارف هندسية","بيوت خشبية عائمة على الماء"],ok:2,why:"تتميّز العمارة النجدية التقليدية بالجدران الطينية السميكة المناسبة للمناخ، وبالزخارف الهندسية والأبواب الخشبية المزخرفة."},
 {title:"الباب النجدي",tag:"سؤال بصري",kind:"visual",art:svgDoor,q:"ما العنصر الذي تُظهره الصورة؟",hint:"كان يُصنع غالبًا من الخشب وتظهر عليه زخارف هندسية.",opts:["باب خشبي مزخرف","نافذة زجاجية","بوابة حديدية","قوس حجري"],ok:0,why:"الأبواب الخشبية المزخرفة من التفاصيل الجمالية التي تظهر في بعض البيوت التقليدية."},
 {title:"صح أو خطأ؟",tag:"صح / خطأ",kind:"tf",q:"حي الطريف التاريخي يقع في الدرعية، وقد أُدرج ضمن قائمة التراث العالمي لليونسكو.",hint:"فكّري في موقع الدرعية ومكانتها التاريخية.",opts:["صح","خطأ"],ok:0,why:"صحيح. أُدرج حي الطريف في قائمة التراث العالمي عام ٢٠١٠م."},
 {title:"الوادي",tag:"سؤال بصري",kind:"visual",art:svgWadi,q:"أي وادٍ يرتبط بمدينة الرياض ويُعد من معالمها الطبيعية؟",hint:"يمتد عبر أجزاء من مدينة الرياض.",opts:["وادي حنيفة","وادي الرمة","وادي الدواسر","وادي بيشة"],ok:0,why:"وادي حنيفة من أبرز المعالم الطبيعية في الرياض، ويمتد عبر نطاق المدينة."},
@@ -250,7 +250,7 @@ const qs=[
 {title:"زيارة الدرعية",tag:"موقف",kind:"scenario",q:"لديكِ ضيفة مهتمة بتاريخ الدولة السعودية الأولى. إلى أين تأخذينها في بداية زيارتها؟",hint:"ابحثي عن العاصمة التاريخية للدولة السعودية الأولى.",opts:["الدرعية وحي الطريف","واجهة الرياض","مركز الملك عبدالله المالي","مطار الملك خالد"],ok:0,why:"الدرعية وحي الطريف وجهة مناسبة للتعرّف على تاريخ الدولة السعودية الأولى وتراثها."},
 {title:"بيت من المعلّقة",tag:"شعر",kind:"choice",q:"«يا دار عبلة بالجواء تكلّمي / وعِمي صباحًا دار عبلة واسلمي» — من قال هذا البيت؟",hint:"شاعر جاهلي وفارس من بني عبس، ارتبطت سيرته بعبلة.",opts:["عنترة بن شداد","امرؤ القيس","زهير بن أبي سلمى","عمرو بن كلثوم"],ok:0,why:"قال هذا البيت عنترة بن شداد في معلّقته، مخاطبًا دار عبلة في الجواء."}
 ];
-const TOTAL=qs.length,KEY="atlasNajd.v2";
+const TOTAL=qs.length,KEY="atlasNajd.v3";
 let results={},current=-1,locked=false;
 const $=id=>document.getElementById(id),ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -281,8 +281,10 @@ function openPage(i){
  $("category").textContent=q.tag;
  $("counter").textContent=`${ar(i+1).padStart(2,"٠")} / ${ar(TOTAL)}`;
  $("prompt").textContent=q.q;
- const how=["order","match","memory"].includes(q.kind);
- $("instruction").textContent=how?q.hint:"تلميح: "+q.hint;
+ const hintEl=$("instruction"),hintBtn=$("hintBtn");
+ hintEl.textContent="تلميح: "+q.hint;hintEl.hidden=true;
+ hintBtn.setAttribute("aria-expanded","false");hintBtn.textContent="💡 أظهر التلميح";
+ hintBtn.onclick=()=>{const show=hintEl.hidden;hintEl.hidden=!show;hintBtn.setAttribute("aria-expanded",String(show));hintBtn.textContent=show?"💡 أخفِ التلميح":"💡 أظهر التلميح"};
  $("stage").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";
  $("smallnote").textContent="خذي وقتكِ وفكّري";$("next").style.display="none";
  if(q.kind==="order")makeOrder(q);else if(q.kind==="match")makePairs(q,false);else if(q.kind==="memory")makePairs(q,true);else makeChoices(q);
@@ -395,7 +397,7 @@ function showResults(){
 function reset(){
  results={};save();current=-1;drawIndex();
  ["results","game"].forEach(id=>$(id).classList.remove("show"));
- $("introText").textContent="يتكوّن الاختبار من ١٢ سؤالًا قصيرًا: تعرّفي على الصورة، وأكملي عبارة، ورتّبي أحداثًا، وطابقي عناصر، واختاري الإجابة الصحيحة.";
+ $("introText").textContent="يتكوّن الاختبار من ١٢ سؤالًا قصيرًا: تعرّفي على الصور والمعالم، وأكملي عبارة، واختاري الإجابة الصحيحة في كل سؤال.";
  $("start").textContent="ابدئي الاختبار";$("intro").classList.add("show");syncLock();$("start").focus({preventScroll:true});
 }
 $("next").onclick=closeGame;$("close").onclick=closeGame;
