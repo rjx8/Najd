@@ -16,7 +16,7 @@
  --serif:"Amiri","Traditional Arabic","Times New Roman",serif;
  --sans:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box}img,svg{max-width:100%}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;background:#e9e8e0}
 body.locked{overflow:hidden}
@@ -86,13 +86,13 @@ h1,h2,h3,p{margin:0}
 .chapter{font-size:14px;color:#85653f;font-weight:700}
 .counter{font:700 17px var(--serif);color:#665b47}
 .close{width:40px;height:40px;border:1px solid var(--line);background:var(--white);border-radius:50%;cursor:pointer;font-size:18px;line-height:1;color:var(--night)}
-.prompt{font:700 clamp(24px,4.4vw,32px)/1.6 var(--serif);color:var(--night);margin:16px 0 6px}
-.hint-row{margin:0 0 14px}.hint-btn{background:#f3ead8;border:1px solid #d8c49a;color:#7a5a2e;border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;cursor:pointer}.hint-btn:hover{background:#efe0c2}.hint-btn:focus-visible{outline:3px solid #b16c42;outline-offset:3px}.instruction{font-size:15px;color:#68705f;margin:10px 0 0;line-height:1.9;background:#faf6ec;border:1px dashed #d8c49a;border-radius:8px;padding:8px 14px}
+.prompt{font:700 clamp(24px,4.4vw,32px)/1.6 var(--serif);color:var(--night);margin:16px 0 6px;overflow-wrap:anywhere}
+.hint-row{margin:0 0 14px;text-align:left}.hint-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:#f3ead8;border:1px solid #d8c49a;color:#7a5a2e;border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;cursor:pointer}.hint-btn svg{width:20px;height:20px;flex:none}.hint-btn:hover{background:#efe0c2}.hint-btn:focus-visible{outline:3px solid #b16c42;outline-offset:3px}.instruction{font-size:15px;color:#68705f;margin:10px 0 0;line-height:1.9;background:#faf6ec;border:1px dashed #d8c49a;border-radius:8px;padding:8px 14px;text-align:right;direction:rtl;overflow-wrap:anywhere}
 .visual{display:block;width:100%;height:clamp(170px,32vw,240px);border:1px solid var(--line);margin:10px 0 4px;border-radius:4px;background:#efe6d0;overflow:hidden}
 .visual svg{display:block;width:100%;height:100%}
 .visual-credit{font-size:13px;color:#777d73;margin:0 0 14px;text-align:left}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.option{min-height:56px;text-align:right;padding:12px 16px;background:var(--white);border:1px solid var(--line);color:#30413c;cursor:pointer;font-size:17px;font-weight:600;line-height:1.6;border-radius:5px}
+.option{min-height:56px;overflow-wrap:anywhere;text-align:right;padding:12px 16px;background:var(--white);border:1px solid var(--line);color:#30413c;cursor:pointer;font-size:17px;font-weight:600;line-height:1.6;border-radius:5px}
 .option.single{grid-column:auto}
 @media (hover:hover){.option:hover:not(:disabled),.pair:hover:not(:disabled){background:#fff;border-color:#8fa090}}
 .option.correct{background:#e1ebdc;border-color:#5c8965;color:#2e6540}
@@ -155,6 +155,27 @@ h1,h2,h3,p{margin:0}
  .pair{font-size:14.5px;padding:8px 6px}
  .hero{padding:26px 18px}
 }
+@media(max-width:380px){
+ .overlay{padding:10px}
+ .dialog{padding:18px 14px;max-height:calc(100dvh - 20px)}
+ .start-dialog,.result-dialog{padding:26px 18px}
+ .brand strong{font-size:23px}
+ .edition{font-size:12px;padding:5px 10px}
+ .hero h1{font-size:36px}
+ .option{font-size:16px;padding:11px 13px}
+ .hint-btn{font-size:14.5px;padding:7px 13px}
+}
+@media(max-width:320px){
+ .journey{grid-template-columns:1fr}
+ .station{min-height:0}
+ .pair-grid{grid-template-columns:1fr}
+ .dialog-head{gap:8px}
+ .chapter{font-size:13px}
+}
+@media(max-height:500px){
+ .overlay{align-items:flex-start;overflow:auto}
+ .dialog{margin:auto}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 noscript{display:block;padding:20px;text-align:center}
 </style>
@@ -175,7 +196,7 @@ noscript{display:block;padding:20px;text-align:center}
 </div>
 
 <div class="overlay show" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div class="dialog start-dialog"><div class="start-symbol" aria-hidden="true">ن</div><div class="kicker">مرحبًا بكِ</div><h2 id="introTitle">اختبري معلوماتك عن نجد</h2><p id="introText">يتكوّن الاختبار من ١٢ سؤالًا قصيرًا: تعرّفي على الصور والمعالم، وأكملي عبارة، واختاري الإجابة الصحيحة في كل سؤال.</p><button class="button" id="start" type="button">ابدئي الاختبار</button></div></div>
-<div class="overlay" id="game" role="dialog" aria-modal="true" aria-labelledby="prompt"><div class="dialog" id="gameDialog"><div class="dialog-head"><div class="head-side"><button class="close" id="close" type="button" aria-label="العودة إلى القائمة">✕</button><span class="chapter" id="category">سؤال</span></div><span class="counter" id="counter">٠١ / ١٢</span></div><h2 class="prompt" id="prompt" tabindex="-1"></h2><div class="hint-row"><button class="hint-btn" id="hintBtn" type="button" aria-expanded="false" aria-controls="instruction">💡 أظهر التلميح</button><p class="instruction" id="instruction" hidden></p></div><div id="stage"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="dialog-actions"><span class="smallnote" id="smallnote">خذي وقتكِ وفكّري</span><button class="button" id="next" type="button" style="display:none">العودة إلى القائمة</button></div></div></div>
+<div class="overlay" id="game" role="dialog" aria-modal="true" aria-labelledby="prompt"><div class="dialog" id="gameDialog"><div class="dialog-head"><div class="head-side"><button class="close" id="close" type="button" aria-label="العودة إلى القائمة">✕</button><span class="chapter" id="category">سؤال</span></div><span class="counter" id="counter">٠١ / ١٢</span></div><h2 class="prompt" id="prompt" tabindex="-1"></h2><div class="hint-row"><button class="hint-btn" id="hintBtn" type="button" aria-expanded="false" aria-controls="instruction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg><span id="hintLabel">أظهر التلميح</span></button><p class="instruction" id="instruction" hidden></p></div><div id="stage"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="dialog-actions"><span class="smallnote" id="smallnote">خذي وقتكِ وفكّري</span><button class="button" id="next" type="button" style="display:none">العودة إلى القائمة</button></div></div></div>
 <div class="overlay" id="results" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="dialog result-dialog"><div class="kicker">انتهى الاختبار</div><h2 id="resultTitle">النتيجة</h2><div class="result-number" id="final">٠ / ١٢</div><p id="resultText"></p><ul class="review" id="review"></ul><button class="button" id="again" type="button">ابدئي من جديد</button> <button class="button light" id="backIndex" type="button">العودة إلى القائمة</button></div></div>
 
 <script>
@@ -283,8 +304,8 @@ function openPage(i){
  $("prompt").textContent=q.q;
  const hintEl=$("instruction"),hintBtn=$("hintBtn");
  hintEl.textContent="تلميح: "+q.hint;hintEl.hidden=true;
- hintBtn.setAttribute("aria-expanded","false");hintBtn.textContent="💡 أظهر التلميح";
- hintBtn.onclick=()=>{const show=hintEl.hidden;hintEl.hidden=!show;hintBtn.setAttribute("aria-expanded",String(show));hintBtn.textContent=show?"💡 أخفِ التلميح":"💡 أظهر التلميح"};
+ hintBtn.setAttribute("aria-expanded","false");$("hintLabel").textContent="أظهر التلميح";
+ hintBtn.onclick=()=>{const show=hintEl.hidden;hintEl.hidden=!show;hintBtn.setAttribute("aria-expanded",String(show));$("hintLabel").textContent=show?"أخفِ التلميح":"أظهر التلميح"};
  $("stage").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";
  $("smallnote").textContent="خذي وقتكِ وفكّري";$("next").style.display="none";
  if(q.kind==="order")makeOrder(q);else if(q.kind==="match")makePairs(q,false);else if(q.kind==="memory")makePairs(q,true);else makeChoices(q);
